@@ -65,3 +65,19 @@ def test_itemcollection_filter_by_category_and_find_by_name():
     found = col.find_by_name("latte")
     assert found is not None and found.name == "Latte"
     assert col.find_by_name("nonexistent") is None
+
+
+def test_decimal_sum_burger_and_soda():
+    t = Transaction(100)
+    burger = Item(10, "Burger", Decimal("10.00"), "Food")
+    soda = Item(11, "Soda", Decimal("5.00"), "Drink")
+    t.add_item(burger)
+    t.add_item(soda)
+    assert t.total_cost() == Decimal("15.00")
+
+
+def test_empty_transaction_total_is_zero_and_no_crash():
+    t = Transaction(101)
+    # no items added
+    assert t.items == []
+    assert t.total_cost() == Decimal("0.00")

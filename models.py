@@ -9,11 +9,20 @@ class Item:
         self.id = id
         self.name = name
         self.price = Decimal(price)
+        if self.price < 0:
+            raise ValueError("price must be non-negative")
         self.category = category
         self.popularity = int(popularity)
+        if self.popularity < 0:
+            raise ValueError("popularity must be non-negative")
 
     def update_popularity(self, delta: int) -> None:
-        self.popularity += int(delta)
+        try:
+            new_val = self.popularity + int(delta)
+        except Exception:
+            return
+        # keep popularity non-negative
+        self.popularity = max(0, new_val)
 
     def __repr__(self) -> str:
         return f"Item(id={self.id}, name='{self.name}', price={self.price}, category='{self.category}', popularity={self.popularity})"
@@ -28,6 +37,8 @@ class Transaction:
         self.processed_by: Optional[Staff] = None
 
     def add_item(self, item: Item) -> None:
+        if not isinstance(item, Item):
+            raise TypeError("add_item expects an Item instance")
         self.items.append(item)
 
     def total_cost(self) -> Decimal:
